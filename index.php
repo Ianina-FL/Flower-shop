@@ -27,8 +27,8 @@ try {
 }
 // --- END DB MIGRATIONS ---
 
-$p_title = 'Flower Shop';
-$p_description = 'Beautiful bouquets for any occasion.';
+$p_title = 'Цветочный магазин';
+$p_description = 'Красивые букеты на любой случай.';
 
 try {
     $pdo = db();
@@ -37,7 +37,7 @@ try {
 } catch (PDOException $e) {
     error_log('DB Error: ' . $e->getMessage());
     $bouquets = [];
-    $db_error = 'Sorry, we were unable to load the bouquets at this time. Please try again later.';
+    $db_error = 'К сожалению, мы не смогли загрузить букеты в данный момент. Пожалуйста, попробуйте еще раз позже.';
 }
 
 $status_message = '';
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $note = trim($_POST['note'] ?? '');
 
     if (empty($customer_name) || empty($bouquet_id) || empty($phone) || empty($address) || empty($delivery_date)) {
-        $status_message = '<div class="alert alert-danger">Please fill in all required fields.</div>';
+        $status_message = '<div class="alert alert-danger">Пожалуйста, заполните все обязательные поля.</div>';
     } else {
         try {
             $sql = "INSERT INTO orders (customer_name, bouquet_id, phone, address, delivery_date, note) VALUES (:name, :bouquet, :phone, :address, :date, :note)";
@@ -63,16 +63,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':date' => $delivery_date,
                 ':note' => $note
             ]);
-            $status_message = '<div class="alert alert-success">Thank you for your order! We will contact you shortly.</div>';
+            $status_message = '<div class="alert alert-success">Спасибо за ваш заказ! Мы скоро с вами свяжемся.</div>';
         } catch (PDOException $e) {
             error_log('Order submission error: ' . $e->getMessage());
-            $status_message = '<div class="alert alert-danger">We could not process your order. Please try again.</div>';
+            $status_message = '<div class="alert alert-danger">Не удалось обработать ваш заказ. Пожалуйста, попробуйте еще раз.</div>';
         }
     }
 }
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -311,10 +311,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto">
-                    <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#bouquets">Bouquets</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#order">Order</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/admin.php">Admin</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#bouquets">Букеты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#order">Заказ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin.php">Админ</a></li>
                 </ul>
                 <ul class="navbar-nav header-icons">
                     <li class="nav-item"><a class="nav-link" href="#">&#128269;</a></li>
@@ -329,8 +329,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="container">
             <a href="#" class="hero-arrow">&#10229;</a>
             <div>
-                <h1 class="display-3">The Art of Simplicity</h1>
-                <p class="lead">Handmade Bouquets</p>
+                <h1 class="display-3">Искусство простоты</h1>
+                <p class="lead">Букеты ручной работы</p>
             </div>
             <a href="#" class="hero-arrow">&#10230;</a>
         </div>
@@ -341,12 +341,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="section-title-container">
                 <div class="decorator-dot"></div>
                 <div class="decorator-line"></div>
-                <h2 class="section-title mb-0">Our Bouquets</h2>
+                <h2 class="section-title mb-0">Наши Букеты</h2>
             </div>
             <?php if (!empty($db_error)): ?>
                 <div class="alert alert-danger"><?= htmlspecialchars($db_error) ?></div>
             <?php elseif (empty($bouquets)): ?>
-                <div class="alert alert-info">Bouquets will be available soon.</div>
+                <div class="alert alert-info">Букеты скоро появятся.</div>
             <?php else: ?>
                 <div class="bouquets-list">
                     <div class="row">
@@ -375,8 +375,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="card-body d-flex flex-column <?= ($key % 2 !== 0) ? 'text-lg-end' : '' ?>">
                                     <div class="mt-auto">
                                         <p class="card-text mb-4"><?= htmlspecialchars($bouquet['description']) ?></p>
-                                        <div class="price mb-4">$<?= htmlspecialchars(number_format((float)$bouquet['price'], 2)) ?></div>
-                                        <a href="#order" class="btn btn-outline-dark">Order</a>
+                                        <div class="price mb-4"><?= htmlspecialchars(number_format((float)$bouquet['price'], 2)) ?> руб.</div>
+                                        <a href="#order" class="btn btn-outline-dark">Заказать</a>
                                     </div>
                                 </div>
                             </div>
@@ -388,43 +388,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </section>
 
         <section id="order" class="my-5 pt-5">
-            <h2 class="section-title text-center mb-4">Place an Order</h2>
+            <h2 class="section-title text-center mb-4">Оформить заказ</h2>
             <div class="row justify-content-center">
                 <div class="col-lg-8">
                     <?= $status_message ?>
                     <div class="card p-4 shadow-sm border-0">
                         <form action="/#order" method="POST" novalidate>
                             <div class="mb-3">
-                                <label for="name" class="form-label">Your Name</label>
+                                <label for="name" class="form-label">Ваше имя</label>
                                 <input type="text" class="form-control" id="name" name="name" required>
                             </div>
                             <div class="mb-3">
-                                <label for="bouquet" class="form-label">Select a Bouquet</label>
+                                <label for="bouquet" class="form-label">Выберите букет</label>
                                 <select class="form-select" id="bouquet" name="bouquet" required>
-                                    <option value="" disabled selected>Choose...</option>
+                                    <option value="" disabled selected>Выберите...</option>
                                     <?php foreach ($bouquets as $bouquet): ?>
-                                        <option value="<?= $bouquet['id'] ?>"><?= htmlspecialchars($bouquet['name']) ?> - $<?= htmlspecialchars(number_format((float)$bouquet['price'], 2)) ?></option>
+                                        <option value="<?= $bouquet['id'] ?>"><?= htmlspecialchars($bouquet['name']) ?> - <?= htmlspecialchars(number_format((float)$bouquet['price'], 2)) ?> руб.</option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label for="phone" class="form-label">Phone Number</label>
+                                <label for="phone" class="form-label">Номер телефона</label>
                                 <input type="tel" class="form-control" id="phone" name="phone" required>
                             </div>
                             <div class="mb-3">
-                                <label for="address" class="form-label">Delivery Address</label>
+                                <label for="address" class="form-label">Адрес доставки</label>
                                 <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
                             </div>
                             <div class="mb-3">
-                                <label for="delivery_date" class="form-label">Delivery Date</label>
+                                <label for="delivery_date" class="form-label">Дата доставки</label>
                                 <input type="date" class="form-control" id="delivery_date" name="delivery_date" required>
                             </div>
                             <div class="mb-3">
-                                <label for="note" class="form-label">Note (optional)</label>
+                                <label for="note" class="form-label">Примечание (необязательно)</label>
                                 <textarea class="form-control" id="note" name="note" rows="3" maxlength="300"></textarea>
                             </div>
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-primary btn-lg">Submit Order</button>
+                                <button type="submit" class="btn btn-primary btn-lg">Отправить заказ</button>
                             </div>
                         </form>
                     </div>
@@ -435,7 +435,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <footer class="text-center">
         <div class="container">
-            <p>&copy; <?= date('Y') ?> Fleur. All rights reserved.</p>
+            <p>&copy; <?= date('Y') ?> Fleur. Все права защищены.</p>
         </div>
     </footer>
 
